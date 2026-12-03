@@ -1,0 +1,22 @@
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Front-end (React)
+node_modules/
+dist/
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
+*.log

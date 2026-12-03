@@ -1,0 +1,40 @@
+# Sobe o ambiente local: PostgreSQL com pgvector + API.
+#   docker compose up -d db          só o banco (desenvolvimento com o venv)
+#   docker compose up -d --build     banco + API, do jeito que vai para produção
+
+services:
+  db:
+    # PostgreSQL 18 com a extensão pgvector (busca por vetores do RAG)
+    image: pgvector/pgvector:pg18
+    env_file: backend/.env
+    ports:
+      - "5434:5432"  # 5434 no seu PC; 5433 já é do SaudeVigia
+    volumes:
+      # A partir do PostgreSQL 18, monta-se /var/lib/postgresql (não mais /data)
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: backend
+    env_file: backend/.env
+    environment:
+      # Dentro da rede do Compose o banco se chama "db" e usa a porta interna
+      DB_HOST: db
+      DB_PORT: 5432
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db_data:  # os dados do banco sobrevivem ao docker compose down

@@ -1,0 +1,9 @@
+{
+  // O VS Code sugere instalar estas extensões a quem abrir o projeto
+  "recommendations": [
+    "ms-python.python",
+    "charliermarsh.ruff",
+    "tamasfe.even-better-toml",
+    "ms-azuretools.vscode-containers"
+  ]
+}
