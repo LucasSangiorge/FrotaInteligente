@@ -1,0 +1,7 @@
+# Não vai para a imagem: ambiente local, segredos, caches e testes
+.venv/
+.env
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+tests/

@@ -1,0 +1,74 @@
+# Configuração única do backend: dependências (uv), Ruff, pytest e Alembic.
+# Um arquivo só em vez de requirements.txt, ruff.toml, pytest.ini e alembic.ini soltos.
+
+[project]
+name = "frota"
+version = "0.1.0"
+description = "FrotaInteligente: assistente de IA para gestão de frotas"
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.20.1",                # migrations versionadas do banco
+    "fastapi[standard]>=0.165.1",     # API (inclui uvicorn e o comando fastapi)
+    "langchain-google-genai>=4.5.4",  # LLM e embeddings do Gemini via LangChain
+    "langgraph>=1.2.25",              # agentes: grafo, estado e human-in-the-loop
+    "pgvector>=0.5.1",                # tipo Vector do SQLAlchemy para o RAG
+    "psycopg[binary]>=3.3.9",         # driver do PostgreSQL (psycopg 3)
+    "pydantic-settings>=2.16.4",      # lê as configurações do .env com validação
+    "sqlalchemy>=2.1.9",              # ORM
+]
+
+[dependency-groups]
+# Só para desenvolvimento e CI: não vão para a imagem de produção
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+# Layout src/: o código mora em src/frota e é instalado como pacote.
+# Assim os testes importam o pacote instalado, igual à produção.
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 88
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # estilo (pycodestyle)
+    "F",       # erros reais: import não usado, variável indefinida (pyflakes)
+    "I",       # ordem dos imports (isort)
+    "N",       # nomes no padrão PEP 8
+    "UP",      # sintaxe moderna do Python (pyupgrade)
+    "B",       # armadilhas comuns (bugbear)
+    "SIM",     # código que pode ser simplificado
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["frota"]
+
+[tool.pytest]
+testpaths = ["tests"]
+addopts = ["-ra", "--import-mode=importlib"]
+# Aviso de dentro da biblioteca langsmith (vem com o LangChain), não do nosso código
+filterwarnings = ["ignore::DeprecationWarning:langsmith.*"]
+
+[tool.alembic]
+script_location = "%(here)s/migrations"
+# Nome dos arquivos de migration com data: ordem de criação visível na pasta
+file_template = "%%(year)d_%%(month).2d_%%(day).2d_%%(hour).2d%%(minute).2d-%%(rev)s_%%(slug)s"
+prepend_sys_path = ["."]
+
+# Formata e corrige cada migration gerada com o Ruff, para o CI não reclamar
+[[tool.alembic.post_write_hooks]]
+name = "ruff_fix"
+type = "module"
+module = "ruff"
+options = "check --fix REVISION_SCRIPT_FILENAME"
+
+[[tool.alembic.post_write_hooks]]
+name = "ruff_format"
+type = "module"
+module = "ruff"
+options = "format REVISION_SCRIPT_FILENAME"
