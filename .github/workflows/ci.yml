@@ -11,6 +11,26 @@ jobs:
   backend:
     name: Backend (Ruff e pytest)
     runs-on: ubuntu-latest
+
+    # Postgres descartável só para os testes: existe enquanto o job roda
+    services:
+      db:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_USER: frota
+          POSTGRES_PASSWORD: ci-senha-descartavel
+          POSTGRES_DB: frota
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U frota -d frota"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    # No CI não existe .env: o config.py lê a senha desta variável
+    env:
+      POSTGRES_PASSWORD: ci-senha-descartavel
+
     defaults:
       run:
         working-directory: backend
@@ -55,3 +75,4 @@ jobs:
       - name: Derrubar os contêineres
         if: always()
         run: docker compose down -v
+
