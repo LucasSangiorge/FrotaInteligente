@@ -7,7 +7,7 @@ Ordem combinada em 03/12/2026: infraestrutura mínima feita de uma vez; depois, 
 - [x] FI-1 Esqueleto do projeto: uv, layout `src/`, Ruff, pytest, Alembic, Docker Compose com PostgreSQL + pgvector, `/health` com teste e CI
 
 ## Fase 2 — Primeiro assistente
-- [ ] FI-2 Veículos: model `Vehicle` (tipo caminhão ou ônibus, placa, modelo, ano, quilometragem, situação), primeira migration, schemas, repository, service e rota de consulta, com testes
+- [x] FI-2 Veículos: model `Vehicle` (tipo caminhão ou ônibus, placa, modelo, ano, quilometragem, situação), primeira migration, schemas, repository, service e rota de consulta, com testes
 - [ ] FI-3 Dados simulados de veículos: script de seed com 30–50 caminhões e ônibus (placas brasileiras, quilometragem e situações variadas)
 - [ ] FI-4 Primeiro agente (LangGraph + Gemini) com uma tool que consulta veículos e rota `POST /perguntar`, com testes
 - [ ] Deploy: API no Render + banco no Neon (pgvector ativado, migrations aplicadas), link no README
