@@ -3,13 +3,15 @@
 from collections.abc import Iterator
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 import frota.vehicles.models  # noqa: F401  (registra a tabela vehicles no Base)
 from frota.core.config import get_settings
-from frota.core.database import Base
+from frota.core.database import Base, get_session
+from frota.main import app
 
 
 @pytest.fixture(scope="session")
@@ -47,3 +49,11 @@ def session(engine: Engine) -> Iterator[Session]:
         ) as session:
             yield session
         transaction.rollback()
+
+
+@pytest.fixture
+def client(session: Session) -> Iterator[TestClient]:
+    """Cliente HTTP de teste: as rotas usam a sessão do teste, não a do banco real."""
+    app.dependency_overrides[get_session] = lambda: session
+    yield TestClient(app)
+    app.dependency_overrides.clear()
