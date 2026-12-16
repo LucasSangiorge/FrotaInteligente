@@ -3,26 +3,10 @@
 from sqlalchemy.orm import Session
 
 from frota.vehicles import repository
-from frota.vehicles.models import Vehicle, VehicleStatus, VehicleType
+from frota.vehicles.models import VehicleStatus, VehicleType
 
 
-def make_vehicle(code: str, **overrides) -> Vehicle:
-    """Cria um veículo válido; o teste muda só o que importa para ele."""
-    data = {
-        "plate": code.replace("-", ""),
-        "internal_code": code,
-        "vehicle_type": VehicleType.TRUCK,
-        "brand": "Volvo",
-        "model": "FH 540",
-        "year": 2022,
-        "odometer_km": 150_000,
-        "status": VehicleStatus.ACTIVE,
-    }
-    data.update(overrides)
-    return Vehicle(**data)
-
-
-def test_list_vehicles_returns_all_ordered_by_code(session: Session):
+def test_list_vehicles_returns_all_ordered_by_code(session: Session, make_vehicle):
     session.add_all([make_vehicle("CAM-002"), make_vehicle("CAM-001")])
     session.flush()
 
@@ -31,7 +15,7 @@ def test_list_vehicles_returns_all_ordered_by_code(session: Session):
     assert [v.internal_code for v in vehicles] == ["CAM-001", "CAM-002"]
 
 
-def test_list_vehicles_filters_by_type(session: Session):
+def test_list_vehicles_filters_by_type(session: Session, make_vehicle):
     session.add_all(
         [
             make_vehicle("CAM-001"),
@@ -45,7 +29,7 @@ def test_list_vehicles_filters_by_type(session: Session):
     assert [v.internal_code for v in vehicles] == ["ONI-001"]
 
 
-def test_list_vehicles_filters_by_status(session: Session):
+def test_list_vehicles_filters_by_status(session: Session, make_vehicle):
     session.add_all(
         [
             make_vehicle("CAM-001"),
@@ -59,7 +43,7 @@ def test_list_vehicles_filters_by_status(session: Session):
     assert [v.internal_code for v in vehicles] == ["CAM-002"]
 
 
-def test_get_vehicle_by_code_returns_the_vehicle(session: Session):
+def test_get_vehicle_by_code_returns_the_vehicle(session: Session, make_vehicle):
     session.add(make_vehicle("CAM-001"))
     session.flush()
 

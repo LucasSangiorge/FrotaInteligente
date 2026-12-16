@@ -4,23 +4,9 @@ import pytest
 from sqlalchemy.orm import Session
 
 from frota.vehicles import service
-from frota.vehicles.models import Vehicle, VehicleStatus, VehicleType
 
 
-def make_vehicle(code: str) -> Vehicle:
-    return Vehicle(
-        plate=code.replace("-", ""),
-        internal_code=code,
-        vehicle_type=VehicleType.TRUCK,
-        brand="Volvo",
-        model="FH 540",
-        year=2022,
-        odometer_km=150_000,
-        status=VehicleStatus.ACTIVE,
-    )
-
-
-def test_get_vehicle_accepts_lowercase_code(session: Session):
+def test_get_vehicle_accepts_lowercase_code(session: Session, make_vehicle):
     session.add(make_vehicle("CAM-001"))
     session.flush()
 
