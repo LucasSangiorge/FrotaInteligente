@@ -62,13 +62,13 @@ prepend_sys_path = ["."]
 
 # Formata e corrige cada migration gerada com o Ruff, para o CI não reclamar
 [[tool.alembic.post_write_hooks]]
-name = "ruff_fix"
+name = "ruff_format"
 type = "module"
 module = "ruff"
 options = "check --fix REVISION_SCRIPT_FILENAME"
 
 [[tool.alembic.post_write_hooks]]
-name = "ruff_format"
+name = "ruff_fix"
 type = "module"
 module = "ruff"
 options = "format REVISION_SCRIPT_FILENAME"

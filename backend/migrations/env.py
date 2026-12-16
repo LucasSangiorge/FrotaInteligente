@@ -9,6 +9,7 @@ import logging
 from alembic import context
 from sqlalchemy import create_engine, pool
 
+import frota.vehicles.models  # noqa: F401
 from frota.core.config import get_settings
 from frota.core.database import Base
 
