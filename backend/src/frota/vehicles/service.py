@@ -9,7 +9,7 @@ from frota.vehicles.models import Vehicle, VehicleStatus, VehicleType
 class VehicleNotFoundError(Exception):
     """O código interno não pertence a nenhum veículo."""
 
-    def __init__(self, internal_code: str):
+    def __init__(self, internal_code: str) -> None:
         super().__init__(f"Veículo {internal_code} não encontrado.")
         self.internal_code = internal_code
 

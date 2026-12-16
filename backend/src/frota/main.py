@@ -2,7 +2,12 @@
 
 from fastapi import FastAPI
 
+from frota.vehicles.router import router as vehicles_router
+
 app = FastAPI(title="FrotaInteligente")
+
+
+app.include_router(vehicles_router)
 
 
 @app.get("/health", tags=["infra"])
